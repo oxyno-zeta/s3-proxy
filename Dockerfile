@@ -6,14 +6,13 @@ ENV GID=1000
 
 RUN apk add --update ca-certificates && rm -rf /var/cache/apk/* && \
     addgroup -g $GID $USER && \
-    adduser -D -g "" -h "/proxy" -G "$USER" -H -u "$UID" "$USER"
+    adduser -D -g "" -h "/proxy" -G "$USER" -H -u "$UID" "$USER" && \
+    install -d -o "$UID" -g "$GID" /proxy
 
 WORKDIR /proxy
 
-COPY s3-proxy /proxy/s3-proxy
-COPY templates/ /proxy/templates/
-
-RUN chown -R 1000:1000 /proxy
+COPY --chown=1000:1000 s3-proxy /proxy/s3-proxy
+COPY --chown=1000:1000 templates/ /proxy/templates/
 
 USER proxy
 
