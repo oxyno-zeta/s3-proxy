@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.29
 
-FROM golang:1.27.4-alpine3.24 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine3.24 AS builder
 
 WORKDIR /src
 
@@ -11,9 +11,14 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 COPY cmd/ cmd/
 COPY pkg/ pkg/
 
+ARG TARGETOS
+ARG TARGETARCH
+ARG TARGETVARIANT
+
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/s3-proxy ./cmd/s3-proxy
+    if [ "${TARGETARCH}" = "arm" ]; then export GOARM="${TARGETVARIANT#v}"; fi; \
+    CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" go build -trimpath -ldflags "-s -w" -o /out/s3-proxy ./cmd/s3-proxy
 
 FROM alpine:3.24
 
