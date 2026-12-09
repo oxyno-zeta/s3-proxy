@@ -11,14 +11,22 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 COPY cmd/ cmd/
 COPY pkg/ pkg/
 
+ARG VERSION=""
+ARG GIT_COMMIT=""
+ARG SOURCE_DATE_EPOCH=""
 ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
 
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
+    set -eu; \
+    version="$(go list ./pkg/s3-proxy/version)"; \
+    build_date="$(date -u ${SOURCE_DATE_EPOCH:+-d "@${SOURCE_DATE_EPOCH}"} +%Y-%m-%dT%H:%M:%SZ)"; \
+    ldflags="-s -w -X ${version}.Version=${VERSION} -X ${version}.GitCommit=${GIT_COMMIT} -X ${version}.BuildDate=${build_date}"; \
+    if [ -n "${VERSION}" ]; then ldflags="${ldflags} -X ${version}.Metadata="; fi; \
     if [ "${TARGETARCH}" = "arm" ]; then export GOARM="${TARGETVARIANT#v}"; fi; \
-    CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" go build -trimpath -ldflags "-s -w" -o /out/s3-proxy ./cmd/s3-proxy
+    CGO_ENABLED=0 GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" go build -trimpath -ldflags "${ldflags}" -o /out/s3-proxy ./cmd/s3-proxy
 
 FROM alpine:3.24
 
