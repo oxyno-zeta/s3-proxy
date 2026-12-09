@@ -30,6 +30,15 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 FROM alpine:3.24
 
+ARG VERSION=""
+ARG GIT_COMMIT=""
+
+LABEL org.opencontainers.image.title="s3-proxy" \
+      org.opencontainers.image.source="https://github.com/oxyno-zeta/s3-proxy" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${GIT_COMMIT}"
+
 ENV USER=proxy
 ENV UID=1000
 ENV GID=1000
@@ -44,5 +53,7 @@ COPY templates/ /proxy/templates/
 COPY --from=builder /out/s3-proxy /proxy/s3-proxy
 
 USER proxy
+
+EXPOSE 8080 9090
 
 ENTRYPOINT [ "/proxy/s3-proxy" ]
