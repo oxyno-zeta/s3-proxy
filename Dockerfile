@@ -53,11 +53,12 @@ ARG TARGETPLATFORM
 RUN --mount=type=cache,id=apk-$TARGETPLATFORM,target=/etc/apk/cache,sharing=locked \
     apk add --update-cache ca-certificates && \
     addgroup -g $GID $USER && \
-    adduser -D -g "" -h "/proxy" -G "$USER" -H -u "$UID" "$USER"
+    adduser -D -g "" -h "/proxy" -G "$USER" -H -u "$UID" "$USER" && \
+    install -d -o "$UID" -g "$GID" /proxy
 
 WORKDIR /proxy
 
-COPY templates/ /proxy/templates/
+COPY --chown=$UID:$GID templates/ /proxy/templates/
 COPY --from=builder /out/s3-proxy /proxy/s3-proxy
 
 USER proxy
