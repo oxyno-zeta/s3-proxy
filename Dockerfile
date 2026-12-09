@@ -2,6 +2,8 @@
 
 FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine3.24 AS builder
 
+RUN apk add --no-cache git
+
 WORKDIR /src
 
 COPY go.mod go.sum ./
@@ -18,9 +20,16 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG TARGETVARIANT
 
-RUN --mount=type=cache,target=/go/pkg/mod \
+RUN --mount=type=bind,target=/ctx \
+    --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     set -eu; \
+    git() { command git -c safe.directory=/ctx -C /ctx "$@"; }; \
+    if git rev-parse --git-dir >/dev/null 2>&1; then \
+      : "${VERSION:=$(git describe --tags --exact-match 2>/dev/null || true)}"; \
+      : "${GIT_COMMIT:=$(git rev-parse --short HEAD)}"; \
+      : "${SOURCE_DATE_EPOCH:=$(git log -1 --format=%ct)}"; \
+    fi; \
     version="$(go list ./pkg/s3-proxy/version)"; \
     build_date="$(date -u ${SOURCE_DATE_EPOCH:+-d "@${SOURCE_DATE_EPOCH}"} +%Y-%m-%dT%H:%M:%SZ)"; \
     ldflags="-s -w -X ${version}.Version=${VERSION} -X ${version}.GitCommit=${GIT_COMMIT} -X ${version}.BuildDate=${build_date}"; \
