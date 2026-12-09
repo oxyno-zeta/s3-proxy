@@ -39,14 +39,9 @@ RUN --mount=type=bind,target=/ctx \
 
 FROM alpine:3.24
 
-ARG VERSION=""
-ARG GIT_COMMIT=""
-
 LABEL org.opencontainers.image.title="s3-proxy" \
       org.opencontainers.image.source="https://github.com/oxyno-zeta/s3-proxy" \
-      org.opencontainers.image.licenses="Apache-2.0" \
-      org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.revision="${GIT_COMMIT}"
+      org.opencontainers.image.licenses="Apache-2.0"
 
 ENV USER=proxy
 ENV UID=1000
