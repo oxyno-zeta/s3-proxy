@@ -2,7 +2,9 @@
 
 FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine3.24 AS builder
 
-RUN apk add --no-cache git
+ARG BUILDPLATFORM
+RUN --mount=type=cache,id=apk-$BUILDPLATFORM,target=/etc/apk/cache,sharing=locked \
+    apk add --update-cache git
 
 WORKDIR /src
 
@@ -47,7 +49,9 @@ ENV USER=proxy
 ENV UID=1000
 ENV GID=1000
 
-RUN apk add --update ca-certificates && rm -rf /var/cache/apk/* && \
+ARG TARGETPLATFORM
+RUN --mount=type=cache,id=apk-$TARGETPLATFORM,target=/etc/apk/cache,sharing=locked \
+    apk add --update-cache ca-certificates && \
     addgroup -g $GID $USER && \
     adduser -D -g "" -h "/proxy" -G "$USER" -H -u "$UID" "$USER"
 
