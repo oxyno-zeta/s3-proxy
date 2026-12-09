@@ -1,3 +1,20 @@
+# syntax=docker/dockerfile:1.29
+
+FROM golang:1.27.4-alpine3.24 AS builder
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
+
+COPY cmd/ cmd/
+COPY pkg/ pkg/
+
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/s3-proxy ./cmd/s3-proxy
+
 FROM alpine:3.24
 
 ENV USER=proxy
@@ -10,10 +27,8 @@ RUN apk add --update ca-certificates && rm -rf /var/cache/apk/* && \
 
 WORKDIR /proxy
 
-COPY s3-proxy /proxy/s3-proxy
 COPY templates/ /proxy/templates/
-
-RUN chown -R 1000:1000 /proxy
+COPY --from=builder /out/s3-proxy /proxy/s3-proxy
 
 USER proxy
 
