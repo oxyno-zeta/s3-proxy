@@ -205,6 +205,40 @@ func Test_userIsolationRejectsInvalidIdentifiers(t *testing.T) {
 	}
 }
 
+func Test_userIsolationRejectsInvalidFolderIdentifiers(t *testing.T) {
+	tests := []struct {
+		name       string
+		identifier string
+	}{
+		{name: "slash", identifier: "team/user"},
+		{name: "backslash", identifier: `team\user`},
+		{name: "current directory", identifier: "."},
+		{name: "parent directory", identifier: ".."},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			resHandler := responsehandlermocks.NewMockResponseHandler(ctrl)
+			resHandler.EXPECT().ForbiddenError(gomock.Any(), errUserIsolationForbidden)
+
+			bri := &bucketReqImpl{
+				s3ClientManager: s3clientmocks.NewMockManager(ctrl),
+				targetCfg: &config.TargetConfig{
+					Bucket: &config.BucketConfig{Prefix: "data/"},
+					Actions: &config.ActionsConfig{GET: &config.GetActionConfig{
+						Config: &config.GetActionConfigConfig{UserIsolation: true, IndexDocument: "index.html"},
+					}},
+				},
+			}
+			ctx := responsehandler.SetResponseHandlerInContext(t.Context(), resHandler)
+			ctx = models.SetAuthenticatedUserInContext(ctx, &models.BasicAuthUser{Username: tt.identifier})
+
+			bri.Get(ctx, &GetInput{RequestPath: "/"})
+		})
+	}
+}
+
 // Test_generateStartKey_UserIsolation_AcrossUserTypes verifies that the
 // folder segment used for isolation is taken from GenericUser.GetIdentifier()
 // across user types — basic auth, OIDC (with and without preferred_username),
@@ -235,14 +269,21 @@ func Test_generateStartKey_UserIsolation_AcrossUserTypes(t *testing.T) {
 		{
 			name:        "OIDC user with computed uid as identifier",
 			targetCfg:   baseCfg(),
-			user:        &models.OIDCUser{UID: "alice"},
+			user:        &models.OIDCUser{UID: "alice..smith"},
 			requestPath: "/file.txt",
-			wantKey:     "data/alice/file.txt",
+			wantKey:     "data/alice..smith/file.txt",
 		},
 		{
 			name:        "OIDC admin matched by preferred_username is unprefixed",
 			targetCfg:   baseCfg("admin"),
 			user:        &models.OIDCUser{UID: "admin"},
+			requestPath: "/alice/file.txt",
+			wantKey:     "data/alice/file.txt",
+		},
+		{
+			name:        "OIDC admin with slash in identifier is unprefixed",
+			targetCfg:   baseCfg("ops/admin"),
+			user:        &models.OIDCUser{UID: "ops/admin"},
 			requestPath: "/alice/file.txt",
 			wantKey:     "data/alice/file.txt",
 		},

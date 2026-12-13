@@ -55,6 +55,9 @@ not `/files/bob/report.pdf`).
 
 If isolation is enabled but no user is authenticated, the request
 is rejected with `403 Forbidden` to prevent unrestricted access.
+Non-admin identifiers must form one S3 key segment. The proxy also
+returns `403 Forbidden` for identifiers containing `/` or `\`, or
+identifiers equal to `.` or `..`.
 
 For admins listed in `userIsolationAdmins` the rewrite is skipped:
 

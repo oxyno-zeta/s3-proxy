@@ -36,7 +36,8 @@ type bucketReqImpl struct {
 // OIDC users without a preferred_username claim still get a usable folder
 // (their email). It returns an empty string for admins or when isolation is
 // off, and errUserIsolationForbidden if isolation is enabled but no user is
-// authenticated or their identifier is empty or has surrounding whitespace.
+// authenticated, the identifier is empty or has surrounding whitespace, or a
+// non-admin identifier cannot be used as a single path segment.
 func (bri *bucketReqImpl) userIsolationSegment(ctx context.Context) (string, error) {
 	if !bri.isUserIsolationEnabled() {
 		return "", nil
@@ -57,6 +58,12 @@ func (bri *bucketReqImpl) userIsolationSegment(ctx context.Context) (string, err
 
 	if bri.isUserIsolationAdmin(identifier) {
 		return "", nil
+	}
+
+	// Non-admin identifiers become S3 key segments. Reject values that path
+	// normalization could interpret as part of a different user's prefix.
+	if identifier == "." || identifier == ".." || strings.ContainsAny(identifier, `/\`) {
+		return "", errUserIsolationForbidden
 	}
 
 	return identifier + "/", nil
