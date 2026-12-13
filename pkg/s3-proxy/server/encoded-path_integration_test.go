@@ -118,8 +118,9 @@ func TestEncodedPathAuthentication(t *testing.T) {
 	}
 
 	for _, mount := range []string{"/", "/files"} {
+		mountPrefix := strings.TrimSuffix(mount, "/")
 		cfg.Targets["target1"].Mount.Path = []string{mount}
-		cfg.Targets["target1"].Resources[0].Path = strings.TrimSuffix(mount, "/") + "/private/**"
+		cfg.Targets["target1"].Resources[0].Path = mountPrefix + "/private/**"
 		router, err = svr.generateRouter()
 		require.NoError(t, err)
 
@@ -130,7 +131,7 @@ func TestEncodedPathAuthentication(t *testing.T) {
 			} {
 				t.Run(mount+method+path, func(t *testing.T) {
 					for _, password := range []string{"", "wrong"} {
-						req := httptest.NewRequestWithContext(t.Context(), method, strings.TrimSuffix(mount, "/")+path, nil)
+						req := httptest.NewRequestWithContext(t.Context(), method, mountPrefix+path, nil)
 						if password != "" {
 							req.SetBasicAuth("user1", password)
 						}
@@ -141,16 +142,25 @@ func TestEncodedPathAuthentication(t *testing.T) {
 					}
 				})
 			}
+
+			for _, path := range []string{"//public/file.txt", "/%2Fpublic/file.txt", "/public//file.txt"} {
+				t.Run(mount+method+path, func(t *testing.T) {
+					req := httptest.NewRequestWithContext(t.Context(), method, mountPrefix+path, nil)
+					w := httptest.NewRecorder()
+					router.ServeHTTP(w, req)
+					assert.Equal(t, http.StatusBadRequest, w.Code)
+				})
+			}
 		}
 
 		for _, tc := range []struct{ path, password, body string }{
 			{"/%70rivate/payroll/q3.csv", "pass1", "private/payroll/q3.csv"},
 			{"/private%2Fpayroll/q3.csv", "pass1", "private/payroll/q3.csv"},
-			{"/public/file.txt?next=/private/payroll/q3.csv", "", "public/file.txt"},
+			{"/public/file.txt?next=//private/payroll/q3.csv", "", "public/file.txt"},
 			{"/%2570rivate/payroll/q3.csv", "", "%70rivate/payroll/q3.csv"},
 		} {
 			t.Run(mount+tc.path, func(t *testing.T) {
-				req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, strings.TrimSuffix(mount, "/")+tc.path, nil)
+				req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, mountPrefix+tc.path, nil)
 				if tc.password != "" {
 					req.SetBasicAuth("user1", tc.password)
 				}
@@ -161,5 +171,13 @@ func TestEncodedPathAuthentication(t *testing.T) {
 				assert.Equal(t, tc.body, w.Body.String())
 			})
 		}
+
+		t.Run(mount+" public directory", func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, mountPrefix+"/public/", nil)
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			assert.Equal(t, http.StatusOK, w.Code)
+			assert.Contains(t, w.Body.String(), "file.txt")
+		})
 	}
 }

@@ -86,7 +86,7 @@ func TestIsPathTraversalAttempt(t *testing.T) {
 			wantErr:     true,
 		},
 		{
-			name:        "consecutive slashes are allowed (accidental double-slash)",
+			name:        "consecutive slashes are handled separately by the middleware",
 			escapedPath: "/public//file.txt",
 			want:        false,
 		},
