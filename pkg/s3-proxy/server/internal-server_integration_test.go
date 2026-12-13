@@ -176,7 +176,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
 					},
 					"ssl":null,
 					"listenAddr":"",
-					"port":8080
+					"port":8080,
+					"trustedIPPrefixes":null
 				},
 				"targets":null,
 				"templates":null,
@@ -353,7 +354,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       },
       "ssl": null,
       "listenAddr": "",
-      "port": 8080
+      "port": 8080,
+      "trustedIPPrefixes": null
     },
     "internalServer": {
       "timeouts": {
@@ -382,7 +384,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       },
       "ssl": null,
       "listenAddr": "",
-      "port": 9090
+      "port": 9090,
+      "trustedIPPrefixes": null
     },
     "targets": {
       "test": {
