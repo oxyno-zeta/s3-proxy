@@ -121,6 +121,7 @@ func (svr *InternalServer) generateInternalRouter() http.Handler {
 	r.Use(log.NewStructuredLogger(
 		svr.logger,
 		tracing.GetTraceIDFromRequest,
+		cfg.InternalServer.DisableAccessLogs,
 	))
 	r.Use(log.HTTPAddLoggerToContextMiddleware())
 	r.Use(svr.metricsCl.Instrument("internal", cfg.Metrics))
