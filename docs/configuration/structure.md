@@ -44,6 +44,7 @@ You can see a full example in the [Example section](./example.md)
 | cors              | [ServerCorsConfig](#servercorsconfig)   | No       | None    | CORS configuration                                                                                                                                                                                           |
 | cache             | [ServerCacheConfig](#servercacheconfig) | No       | None    | Cache configuration                                                                                                                                                                                          |
 | ssl               | [ServerSSLConfig](#serversslconfig)     | No       | None    | SSL/TLS configuration (Important: Cannot be hot reloaded)                                                                                                                                                    |
+| disableAccessLogs | Boolean                                 | No       | `false` | Disable the access log line written for each request. Useful to keep `/health` and `/metrics` probes out of the logs on `internalServer`. |
 | trustedIPPrefixes | [String]                                | No       | `[]`    | Trusted reverse proxy CIDR ranges passed to the `X-Forwarded-For` middleware. An empty list skips that middleware. See [trusted proxy IP prefixes](#trusted-proxy-ip-prefixes) for behavior and limitations. |
 
 ### Trusted proxy IP prefixes

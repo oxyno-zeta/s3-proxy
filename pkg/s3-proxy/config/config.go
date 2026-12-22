@@ -281,6 +281,7 @@ type ServerConfig struct {
 	ListenAddr        string                `mapstructure:"listenAddr"                             json:"listenAddr"`
 	Port              int                   `mapstructure:"port"              validate:"required"  json:"port"`
 	TrustedIPPrefixes []string              `mapstructure:"trustedIPPrefixes"                      json:"trustedIPPrefixes"`
+	DisableAccessLogs bool                  `mapstructure:"disableAccessLogs"                      json:"disableAccessLogs"`
 }
 
 // ServerTimeoutsConfig Server timeouts configuration.

@@ -35,22 +35,25 @@ func HTTPAddLoggerToContextMiddleware() func(next http.Handler) http.Handler {
 func NewStructuredLogger(
 	logger Logger,
 	getTraceID func(r *http.Request) string,
+	disableAccessLogs bool,
 ) func(next http.Handler) http.Handler {
 	return middleware.RequestLogger(&StructuredLogger{
-		Logger:     logger,
-		GetTraceID: getTraceID,
+		Logger:            logger,
+		GetTraceID:        getTraceID,
+		DisableAccessLogs: disableAccessLogs,
 	})
 }
 
 // StructuredLogger structured logger.
 type StructuredLogger struct {
-	Logger     Logger
-	GetTraceID func(r *http.Request) string
+	Logger            Logger
+	GetTraceID        func(r *http.Request) string
+	DisableAccessLogs bool
 }
 
 // NewLogEntry new log entry.
 func (l *StructuredLogger) NewLogEntry(r *http.Request) middleware.LogEntry {
-	entry := &StructuredLoggerEntry{Logger: l.Logger}
+	entry := &StructuredLoggerEntry{Logger: l.Logger, disableAccessLogs: l.DisableAccessLogs}
 	logFields := map[string]any{}
 
 	// Get trace id
@@ -82,11 +85,16 @@ func (l *StructuredLogger) NewLogEntry(r *http.Request) middleware.LogEntry {
 
 // StructuredLoggerEntry Structured logger entry.
 type StructuredLoggerEntry struct {
-	Logger Logger
+	Logger            Logger
+	disableAccessLogs bool
 }
 
 // Write Write.
 func (l *StructuredLoggerEntry) Write(status, bytes int, _ http.Header, elapsed time.Duration, _ any) {
+	if l.disableAccessLogs {
+		return
+	}
+
 	l.Logger = l.Logger.WithFields(logrus.Fields{
 		"resp_status":       status,
 		"resp_bytes_length": bytes,

@@ -5,6 +5,8 @@ package server
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -94,6 +96,56 @@ func TestInternalServer_generateInternalRouter(t *testing.T) {
 	}
 }
 
+func TestInternalServer_disableAccessLogs(t *testing.T) {
+	tests := []struct {
+		name              string
+		disableAccessLogs bool
+		expectLog         bool
+	}{
+		{name: "Should log requests by default", expectLog: true},
+		{name: "Should not log requests when disabled", disableAccessLogs: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			cfgManagerMock := cmocks.NewMockManager(ctrl)
+			cfgManagerMock.EXPECT().GetConfig().Return(&config.Config{
+				InternalServer: &config.ServerConfig{
+					Port:              8080,
+					DisableAccessLogs: tt.disableAccessLogs,
+					Compress: &config.ServerCompressConfig{
+						Enabled: &config.DefaultServerCompressEnabled,
+						Level:   config.DefaultServerCompressLevel,
+						Types:   config.DefaultServerCompressTypes,
+					},
+				},
+			})
+
+			logFile := filepath.Join(t.TempDir(), "s3-proxy.log")
+			logger := log.NewLogger()
+			assert.NoError(t, logger.Configure("info", "text", logFile))
+
+			svr := &InternalServer{logger: logger, cfgManager: cfgManagerMock, metricsCl: metricsCtx}
+			router := svr.generateInternalRouter()
+
+			w := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodGet, "http://localhost/health", nil)
+			router.ServeHTTP(w, req)
+			assert.Equal(t, 200, w.Code)
+
+			out, err := os.ReadFile(logFile)
+			assert.NoError(t, err)
+
+			if tt.expectLog {
+				assert.Contains(t, string(out), "/health")
+			} else {
+				assert.NotContains(t, string(out), "/health")
+			}
+		})
+	}
+}
+
 func TestInternal_Server_Listen(t *testing.T) {
 	// Create go mock controller
 	ctrl := gomock.NewController(t)
@@ -177,7 +229,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
 					"ssl":null,
 					"listenAddr":"",
 					"port":8080,
-					"trustedIPPrefixes":null
+					"trustedIPPrefixes":null,
+					"disableAccessLogs":false
 				},
 				"targets":null,
 				"templates":null,
@@ -355,7 +408,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       "ssl": null,
       "listenAddr": "",
       "port": 8080,
-      "trustedIPPrefixes": null
+      "trustedIPPrefixes": null,
+      "disableAccessLogs": false
     },
     "internalServer": {
       "timeouts": {
@@ -385,7 +439,8 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       "ssl": null,
       "listenAddr": "",
       "port": 9090,
-      "trustedIPPrefixes": null
+      "trustedIPPrefixes": null,
+      "disableAccessLogs": false
     },
     "targets": {
       "test": {

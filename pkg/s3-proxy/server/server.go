@@ -176,6 +176,7 @@ func (svr *Server) generateRouter() (http.Handler, error) {
 	r.Use(log.NewStructuredLogger(
 		svr.logger,
 		tracing.GetTraceIDFromRequest,
+		cfg.Server.DisableAccessLogs,
 	))
 	r.Use(log.HTTPAddLoggerToContextMiddleware())
 	r.Use(svr.metricsCl.Instrument("business", cfg.Metrics))
