@@ -3,7 +3,9 @@ package templateutils
 import (
 	"bytes"
 	"context"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"text/template"
 
@@ -15,6 +17,7 @@ import (
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/response-handler/models"
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/response-handler/models/converter"
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/utils/generalutils"
+	"github.com/oxyno-zeta/s3-proxy/templates"
 )
 
 const recursionMaxNums = 1000
@@ -94,15 +97,33 @@ func LoadTemplateContent(
 	return LoadLocalFileContent(item.Path)
 }
 
+// LoadLocalFileContent loads a template from the file system.
+// A missing default template (templates/*.tpl) falls back to the copy embedded in the binary.
 func LoadLocalFileContent(path string) (string, error) {
 	// Read file from file path
 	by, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		if embedded, ok := readEmbeddedTemplate(path); ok {
+			return string(embedded), nil
+		}
+	}
 	// Check if error exists
 	if err != nil {
 		return "", errors.WithStack(err)
 	}
 
 	return string(by), nil
+}
+
+func readEmbeddedTemplate(path string) ([]byte, bool) {
+	name, ok := strings.CutPrefix(filepath.ToSlash(filepath.Clean(path)), "templates/")
+	if !ok || strings.Contains(name, "/") {
+		return nil, false
+	}
+
+	by, err := templates.FS.ReadFile(name)
+
+	return by, err == nil
 }
 
 func ExecuteTemplate(tplString string, data any) (*bytes.Buffer, error) {

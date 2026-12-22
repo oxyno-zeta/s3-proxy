@@ -4,6 +4,8 @@ The template feature will allow to customize the response body, status code and 
 
 All templates managed by S3-Proxy are Golang templates.
 
+The default templates (`templates/*.tpl`) are embedded in the binary. If one of them is not found on the file system, the embedded copy is used, so the binary can run without the `templates` folder. A file present on disk always takes precedence.
+
 ## Managed responses
 
 S3-Proxy will manage HTML and JSON responses automatically by default. This switch is performed according to the `Accept` request header.
