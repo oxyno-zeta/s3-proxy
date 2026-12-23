@@ -2,3 +2,4 @@ title: User Guide
 arrange:
 - aws-policy.md
 - deployment.md
+- troubleshooting.md
