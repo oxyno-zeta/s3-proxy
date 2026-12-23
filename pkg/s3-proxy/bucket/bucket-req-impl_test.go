@@ -5,6 +5,7 @@ package bucket
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
 
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/authx/models"
@@ -2741,6 +2743,45 @@ func Test_requestContext_manageKeyRewrite(t *testing.T) {
 			if got != tt.want {
 				t.Errorf("requestContext.manageKeyRewrite() = %v, want %v", got, tt.want)
 			}
+		})
+	}
+}
+
+func Test_requestContext_manageKeyRewrite_logs(t *testing.T) {
+	const notMatching = "Rewrite key : Key %s isn't matching any source rewrite and is kept unchanged"
+
+	tests := []struct {
+		name, prefix, source, want string
+		wantLogs                   []string
+	}{
+		{"no key rewrite list", "/folder1", "", "/folder1/file.html", nil},
+		{"source without prefix", "/folder1", "^/file.html$", "/folder1/file.html", []string{fmt.Sprintf(notMatching, "/folder1/file.html")}},
+		{"source with leading slash and no prefix", "", "^/file.html$", "file.html", []string{fmt.Sprintf(notMatching, "file.html")}},
+		{"matching source", "/folder1", "^/folder1/file.html$", "/new", []string{
+			"Rewrite key : Key /folder1/file.html is matching the source rewrite ^/folder1/file.html$",
+			"Rewrite key : Key /folder1/file.html have been changed to /new",
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			logger := &debugRecorder{Logger: log.NewLogger()}
+			ctx := log.SetLoggerInContext(context.TODO(), logger)
+
+			tgt := &config.TargetConfig{Bucket: &config.BucketConfig{Prefix: tt.prefix}}
+			if tt.source != "" {
+				tgt.KeyRewriteList = []*config.TargetKeyRewriteConfig{
+					{SourceRegex: regexp.MustCompile(tt.source), Target: "/new", TargetType: config.RegexTargetKeyRewriteTargetType},
+				}
+			}
+
+			rctx := &bucketReqImpl{targetCfg: tgt}
+
+			key, err := rctx.generateStartKey(ctx, "/file.html")
+			require.NoError(t, err)
+			got, err := rctx.manageKeyRewrite(ctx, key)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.wantLogs, logger.messages)
 		})
 	}
 }
