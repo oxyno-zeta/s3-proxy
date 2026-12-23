@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/config"
+	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/log"
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/s3client"
 	"github.com/oxyno-zeta/s3-proxy/pkg/s3-proxy/webhook"
 )
@@ -26,6 +27,10 @@ func HTTPMiddleware(
 ) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(rw http.ResponseWriter, req *http.Request) {
+			// Debug log
+			log.GetLoggerFromContext(req.Context()).
+				Debugf("Target %s is matching the request with mount path %s", tgt.Name, path)
+
 			// Generate new bucket client
 			brctx := NewClient(tgt, path, s3clientManager, wbManager)
 			// Add bucket structure to request context by creating a new context

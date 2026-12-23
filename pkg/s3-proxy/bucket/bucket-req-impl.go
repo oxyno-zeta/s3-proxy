@@ -205,6 +205,9 @@ func (bri *bucketReqImpl) manageKeyRewrite(ctx context.Context, key string) (str
 				return str, nil
 			}
 		}
+
+		// Debug log
+		logger.Debugf("Rewrite key : Key %s isn't matching any source rewrite and is kept unchanged", key)
 	}
 
 	// Default case is returning the input key
