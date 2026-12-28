@@ -33,7 +33,7 @@
           </tr>
         {{- range .Entries }}
           <tr>
-              <td style="border-right:1px solid black;padding: 0 5px"><a href="{{ .Path }}">{{ .Name }}</a></td>
+              <td style="border-right:1px solid black;padding: 0 5px"><a href="{{ .Path }}">{{ .Name | html }}</a></td>
               <td style="border-right:1px solid black;padding: 0 5px">{{- if eq .Type "FOLDER" -}} - {{- else -}}{{ .Size | humanSize }}{{- end -}}</td>
               <td style="padding: 0 5px">{{ .LastModified }}</td>
           </tr>

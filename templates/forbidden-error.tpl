@@ -5,7 +5,7 @@
 <html>
   <body>
     <h1>Forbidden</h1>
-    <p>{{ .Error }}</p>
+    <p>{{ .Error | html }}</p>
   </body>
 </html>
 {{- end -}}

@@ -124,6 +124,15 @@ func TestEncodedPathAuthentication(t *testing.T) {
 		router, err = svr.generateRouter()
 		require.NoError(t, err)
 
+		t.Run(mount+"path is escaped in the error page", func(t *testing.T) {
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, strings.TrimSuffix(mount, "/")+"/%3Cmarker%3E", nil)
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			assert.Equal(t, http.StatusForbidden, w.Code)
+			assert.Contains(t, w.Body.String(), req.URL.EscapedPath())
+			assert.NotContains(t, w.Body.String(), "<marker>")
+		})
+
 		for _, method := range []string{http.MethodGet, http.MethodHead, http.MethodPut, http.MethodDelete} {
 			for _, path := range []string{
 				"/private/payroll/q3.csv", "/%70rivate/payroll/q3.csv", "/privat%65/payroll/q3.csv",

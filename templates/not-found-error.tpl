@@ -4,7 +4,7 @@
 <!DOCTYPE html>
 <html>
   <body>
-    <h1>Not Found {{ .Request.URL.Path }}</h1>
+    <h1>Not Found {{ .Request.URL.Path | html }}</h1>
   </body>
 </html>
 {{- end -}}

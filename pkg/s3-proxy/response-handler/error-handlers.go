@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"html"
 	"net/http"
 
 	"emperror.dev/errors"
@@ -386,7 +387,7 @@ func (h *handler) InternalServerError(
     <h1>Internal Server Error</h1>
     <p>%s</p>
   </body>
-</html>`, err2)
+</html>`, html.EscapeString(err2.Error()))
 
 		// Set the header
 		h.res.Header().Set("Content-Type", "text/html; charset=utf-8")

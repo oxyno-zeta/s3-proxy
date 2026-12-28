@@ -2367,7 +2367,7 @@ func TestPublicRouter(t *testing.T) {
 <html>
   <body>
     <h1>Forbidden</h1>
-    <p>no resource found for path /mount/folder1/test.txt and method GET => Forbidden access</p>
+    <p>no resource found for path /mount/folder1/test.txt and method GET =&gt; Forbidden access</p>
   </body>
 </html>`,
 			expectedHeaders: map[string]string{
@@ -2437,7 +2437,7 @@ func TestPublicRouter(t *testing.T) {
 <html>
   <body>
     <h1>Forbidden</h1>
-    <p>no resource found for path /mount/folder1/test.txt and method GET => Forbidden access</p>
+    <p>no resource found for path /mount/folder1/test.txt and method GET =&gt; Forbidden access</p>
   </body>
 </html>`,
 			expectedHeaders: map[string]string{
@@ -4474,7 +4474,7 @@ func TestPublicRouter(t *testing.T) {
 <html>
   <body>
     <h1>Forbidden</h1>
-    <p>file detected on path folder1/test.txt for PUT request and override isn't allowed</p>
+    <p>file detected on path folder1/test.txt for PUT request and override isn&#39;t allowed</p>
   </body>
 </html>`,
 			expectedHeaders: map[string]string{

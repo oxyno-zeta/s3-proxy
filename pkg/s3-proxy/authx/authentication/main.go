@@ -72,7 +72,8 @@ func (s *service) Middleware(resources []*config.Resource) func(http.Handler) ht
 			if res == nil {
 				// In this case, resource isn't found because not path not declared
 				// So access is forbidden
-				err2 := fmt.Errorf("no resource found for path %s and method %s => Forbidden access", requestPath, httpMethod)
+				// Use the escaped path: this text ends up in an HTML page
+				err2 := fmt.Errorf("no resource found for path %s and method %s => Forbidden access", r.URL.EscapedPath(), httpMethod)
 				// Add stack trace
 				err2 = errors.WithStack(err2)
 				// Check if bucket request context doesn't exist to use local default files
