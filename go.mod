@@ -82,4 +82,4 @@ require (
 	gopkg.in/check.v1 v1.0.0-20200227125254-8fa46927fb4f // indirect
 )
 
-replace github.com/imdario/mergo => github.com/imdario/mergo v1.0.2
+replace github.com/imdario/mergo => github.com/imdario/mergo v1.1.0
