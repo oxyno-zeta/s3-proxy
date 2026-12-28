@@ -177,6 +177,7 @@ func TestInternalServer_config_endpoint(t *testing.T) {
 					"ssl":null,
 					"listenAddr":"",
 					"port":8080,
+					"disableAccessLogs":false,
 					"trustedIPPrefixes":null
 				},
 				"targets":null,
@@ -355,6 +356,7 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       "ssl": null,
       "listenAddr": "",
       "port": 8080,
+      "disableAccessLogs": false,
       "trustedIPPrefixes": null
     },
     "internalServer": {
@@ -385,6 +387,7 @@ func TestInternalServer_config_endpoint(t *testing.T) {
       "ssl": null,
       "listenAddr": "",
       "port": 9090,
+      "disableAccessLogs": false,
       "trustedIPPrefixes": null
     },
     "targets": {
