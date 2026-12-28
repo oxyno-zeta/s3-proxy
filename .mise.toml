@@ -2,10 +2,10 @@
 
 [tools]
 "node" = "26.15.1"
-"npm:oxfmt" = "0.79.0"
-pre-commit = '4.7.0'
-go = '1.27.5'
-golangci-lint = "2.15.0"
+"npm:oxfmt" = "0.85.0"
+pre-commit = "4.7.0"
+go = "1.27.5"
+golangci-lint = "2.16.0"
 # renovate: datasource=github-tags depName=gotestyourself/gotestsum
 gotestsum = "1.13.0"
 # renovate: datasource=go depName=go.uber.org/mock/mockgen
