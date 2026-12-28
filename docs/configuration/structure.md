@@ -41,6 +41,7 @@ You can see a full example in the [Example section](./example.md)
 | ----------------- | --------------------------------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | listenAddr        | String                                  | No       | `""`    | Listen Address (Important: Cannot be hot reloaded)                                                                                                                                                           |
 | port              | Integer                                 | No       | `8080`  | Listening Port (Important: Cannot be hot reloaded)                                                                                                                                                           |
+| disableAccessLogs | Boolean                                 | No       | `false` | Reserved for disabling HTTP access logs on the configured listener.                                                                                                                                          |
 | cors              | [ServerCorsConfig](#servercorsconfig)   | No       | None    | CORS configuration                                                                                                                                                                                           |
 | cache             | [ServerCacheConfig](#servercacheconfig) | No       | None    | Cache configuration                                                                                                                                                                                          |
 | ssl               | [ServerSSLConfig](#serversslconfig)     | No       | None    | SSL/TLS configuration (Important: Cannot be hot reloaded)                                                                                                                                                    |
@@ -414,6 +415,10 @@ This authentication method should be used only with a software like [Oauth2-prox
 | groupsHeader   | [String] | No       | `""`    | Groups header. Note: Value must be a list of groups separated by comas (`,`) |
 
 ## OIDCAuthConfiguration
+
+S3 Proxy automatically uses S256 PKCE for OIDC logins. The identity provider must support S256 PKCE for the configured client. Users who started a login before upgrading to a version with PKCE must restart that login.
+
+S3 Proxy omits the `code` and `state` query parameters from its request logs.
 
 | Key           | Type                                                | Required | Default                          | Description                                                                                                                                                                                                                                                                                                    |
 | ------------- | --------------------------------------------------- | -------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

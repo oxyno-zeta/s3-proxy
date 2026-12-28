@@ -86,12 +86,12 @@ func (s *service) OIDCEndpoints(providerKey string, oidcCfg *config.OIDCAuthConf
 		// Give each login a cryptographically random nonce and carry its expiry
 		// and redirect in state so any replica can process the callback.
 		newState := rand.Text() + stateRedirectSeparator + strconv.FormatInt(expires.Unix(), 10) + stateRedirectSeparator + rdVal
-		// Store a fixed-size hash in the browser cookie to bind all state fields
-		// to this browser. Changing any field makes the callback check fail.
-		stateHash := sha256.Sum256([]byte(newState))
+		// Bind the state and PKCE verifier to the browser's login transaction.
+		pkceVerifier := oauth2.GenerateVerifier()
+		stateHash := sha256.Sum256([]byte(pkceVerifier + "." + newState))
 		http.SetCookie(w, &http.Cookie{ //nolint:gosec
 			Name:     stateCookieName,
-			Value:    hex.EncodeToString(stateHash[:]),
+			Value:    hex.EncodeToString(stateHash[:]) + "." + pkceVerifier,
 			Path:     "/",
 			Expires:  expires,
 			MaxAge:   int(oidcCfg.StateLifetime.Seconds()),
@@ -110,7 +110,12 @@ func (s *service) OIDCEndpoints(providerKey string, oidcCfg *config.OIDCAuthConf
 
 		// The redirect target is carried in the OAuth state and is validated
 		// against the request host when the callback is handled.
-		http.Redirect(w, r, config.AuthCodeURL(newState), http.StatusFound) //nolint:gosec // G710: rd is validated before it is used after the callback
+		http.Redirect( //nolint:gosec // G710: rd is validated before it is used after the callback
+			w,
+			r,
+			config.AuthCodeURL(newState, oauth2.S256ChallengeOption(pkceVerifier)),
+			http.StatusFound,
+		)
 	})
 
 	mux.HandleFunc(mainRedirectURLCallbackPath, func(w http.ResponseWriter, r *http.Request) {
@@ -148,11 +153,11 @@ func (s *service) OIDCEndpoints(providerKey string, oidcCfg *config.OIDCAuthConf
 			return
 		}
 
-		// Hash the complete returned state to check that its nonce, expiry and
-		// redirect match the browser's cookie without a replica-local lookup.
-		stateHash := sha256.Sum256([]byte(reqQueryState))
+		// Check the returned state against the browser's login transaction.
+		cookieHash, pkceVerifier, _ := strings.Cut(stateCookie.Value, ".")
+		stateHash := sha256.Sum256([]byte(pkceVerifier + "." + reqQueryState))
 		// Compare in constant time to avoid leaking matching hash prefixes.
-		if subtle.ConstantTimeCompare([]byte(stateCookie.Value), []byte(hex.EncodeToString(stateHash[:]))) != 1 {
+		if pkceVerifier == "" || subtle.ConstantTimeCompare([]byte(cookieHash), []byte(hex.EncodeToString(stateHash[:]))) != 1 {
 			// Create error
 			err = errors.New("state did not match")
 			// Answer
@@ -221,7 +226,7 @@ func (s *service) OIDCEndpoints(providerKey string, oidcCfg *config.OIDCAuthConf
 			r,
 		)
 
-		oauth2Token, err := config.Exchange(ctx, r.URL.Query().Get("code"))
+		oauth2Token, err := config.Exchange(ctx, r.URL.Query().Get("code"), oauth2.VerifierOption(pkceVerifier))
 		if err != nil {
 			// Create error
 			err = errors.New("failed to exchange token: " + err.Error())

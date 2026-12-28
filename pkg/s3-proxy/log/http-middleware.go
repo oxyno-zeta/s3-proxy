@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/go-chi/chi/v5/middleware"
@@ -71,13 +72,31 @@ func (l *StructuredLogger) NewLogEntry(r *http.Request) middleware.LogEntry {
 	logFields["user_agent"] = r.UserAgent()
 	logFields["client_ip"] = utils.ClientIP(r)
 
-	logFields["uri"] = utils.GetRequestURI(r)
+	logFields["uri"] = requestURIForLog(r)
 
 	entry.Logger = entry.Logger.WithFields(logFields)
 
 	entry.Logger.Debug("request started")
 
 	return entry
+}
+
+func requestURIForLog(r *http.Request) string {
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err == nil && !query.Has("code") && !query.Has("state") {
+		return utils.GetRequestURI(r)
+	}
+
+	query.Del("code")
+	query.Del("state")
+
+	logURL := *r.URL
+	logURL.RawQuery = query.Encode()
+	logURL.ForceQuery = false
+	logRequest := *r
+	logRequest.URL = &logURL
+
+	return utils.GetRequestURI(&logRequest)
 }
 
 // StructuredLoggerEntry Structured logger entry.

@@ -10,7 +10,7 @@ permissions:
 
 env:
   # renovate: datasource=github-tags depName=golangci/golangci-lint
-  GOLANGCI_LINT_VERSION: "v2.15.0"
+  GOLANGCI_LINT_VERSION: "v2.16.0"
   # renovate: datasource=go
   GOLANG_VERSION: "^1.27.0"
 jobs:
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GOLANG_VERSION }}
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           # Optional: version of golangci-lint to use in form of v1.2 or v1.2.3 or `latest` to use the latest version
           version: ${{ env.GOLANGCI_LINT_VERSION }}

@@ -280,6 +280,7 @@ type ServerConfig struct {
 	SSL               *ServerSSLConfig      `mapstructure:"ssl"               validate:"omitempty" json:"ssl"`
 	ListenAddr        string                `mapstructure:"listenAddr"                             json:"listenAddr"`
 	Port              int                   `mapstructure:"port"              validate:"required"  json:"port"`
+	DisableAccessLogs bool                  `mapstructure:"disableAccessLogs"                      json:"disableAccessLogs"`
 	TrustedIPPrefixes []string              `mapstructure:"trustedIPPrefixes"                      json:"trustedIPPrefixes"`
 }
 

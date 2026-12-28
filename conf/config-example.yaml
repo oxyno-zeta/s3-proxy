@@ -14,6 +14,8 @@ metrics:
 
 # Internal server configurations
 # internalServer:
+#   # Reserved for disabling HTTP access logs.
+#   disableAccessLogs: false
 #   # Configured independently from server.trustedIPPrefixes (same format and behavior).
 #   trustedIPPrefixes: []
 
@@ -21,6 +23,8 @@ metrics:
 # server:
 #   listenAddr: ""
 #   port: 8080
+#   # Reserved for disabling HTTP access logs.
+#   disableAccessLogs: false
 #   # Trusted reverse proxy CIDR ranges for X-Forwarded-For parsing.
 #   # Empty or omitted: skip the X-Forwarded-For middleware.
 #   # Use only your proxy's actual IPv4/IPv6 CIDR ranges; invalid CIDRs fail startup.

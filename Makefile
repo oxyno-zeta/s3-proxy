@@ -47,7 +47,7 @@ HAS_GOVERTER := $(shell command -v goverter;)
 # ? Note: Go install versions are inline because renovate can manage them like that.
 
 # renovate: datasource=github-tags depName=golangci/golangci-lint
-GOLANGCI_LINT_VERSION := "v2.15.0"
+GOLANGCI_LINT_VERSION := "v2.16.0"
 
 .DEFAULT_GOAL := code/lint
 
@@ -209,7 +209,7 @@ ifndef HAS_GOTESTSUM
 endif
 ifndef HAS_FIELDALIGNMENT
 	@echo "=> Installing fieldalignment tool"
-	$(GO) install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@v0.53.0
+	$(GO) install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@v0.54.0
 endif
 ifndef HAS_GOVERTER
 	@echo "=> Installing goverter tool"
