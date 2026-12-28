@@ -415,6 +415,10 @@ This authentication method should be used only with a software like [Oauth2-prox
 
 ## OIDCAuthConfiguration
 
+S3 Proxy automatically uses S256 PKCE for OIDC logins. The identity provider must support S256 PKCE for the configured client. Users who started a login before upgrading to a version with PKCE must restart that login.
+
+S3 Proxy omits the `code` and `state` query parameters from its request logs.
+
 | Key           | Type                                                | Required | Default                          | Description                                                                                                                                                                                                                                                                                                    |
 | ------------- | --------------------------------------------------- | -------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | clientID      | String                                              | Yes      | None                             | Client ID                                                                                                                                                                                                                                                                                                      |
