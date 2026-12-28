@@ -1742,6 +1742,8 @@ func Test_Load_reload_config(t *testing.T) {
 		"log.yaml": `
 log:
   level: error
+server:
+  disableAccessLogs: true
 `,
 		"targets.yaml": `
 targets:
@@ -1798,9 +1800,10 @@ targets:
 			Format: "json",
 		},
 		Server: &ServerConfig{
-			Port:     8080,
-			Compress: svrCompressCfg,
-			Timeouts: svrTimeoutsCfg,
+			Port:              8080,
+			Compress:          svrCompressCfg,
+			Timeouts:          svrTimeoutsCfg,
+			DisableAccessLogs: true,
 		},
 		InternalServer: &ServerConfig{
 			Port:     9090,
@@ -1850,6 +1853,10 @@ targets:
 log:
   level: debug
   format: text
+server:
+  disableAccessLogs: false
+internalServer:
+  disableAccessLogs: true
 `,
 	}
 
@@ -1876,9 +1883,10 @@ log:
 				Timeouts: svrTimeoutsCfg,
 			},
 			InternalServer: &ServerConfig{
-				Port:     9090,
-				Compress: svrCompressCfg,
-				Timeouts: svrTimeoutsCfg,
+				Port:              9090,
+				Compress:          svrCompressCfg,
+				Timeouts:          svrTimeoutsCfg,
+				DisableAccessLogs: true,
 			},
 			Templates: defaultTemplateCfg,
 			Tracing:   &TracingConfig{Enabled: false},
