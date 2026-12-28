@@ -1,6 +1,10 @@
 TARGETS           ?= linux/amd64 darwin/amd64 windows/amd64 linux/386 linux/ppc64le linux/s390x linux/arm linux/arm64
+BUILDX_PLATFORMS  ?= linux/arm64,linux/amd64,linux/s390x,linux/ppc64le
 PROJECT_NAME	  := s3-proxy
 PKG				  := github.com/oxyno-zeta/$(PROJECT_NAME)
+IMG_NAME		  ?= $(PROJECT_NAME)
+IMG_VERSION		  ?= latest
+REGISTRY_IMG      ?= localhost
 
 # go option
 GO        ?= go
@@ -108,6 +112,13 @@ endif
 ifndef HAS_GORELEASER
 	curl -sL https://git.io/goreleaser | bash -s -- -p 2
 endif
+
+.PHONY: release/docker/multiarch
+release/docker/multiarch:
+	- docker buildx create --name project-v3-builder
+	docker buildx use project-v3-builder
+	docker buildx build --platform=$(BUILDX_PLATFORMS) --push --tag $(REGISTRY_IMG)/$(IMG_NAME):$(IMG_VERSION) -f Dockerfile.multiarch .
+	- docker buildx rm project-v3-builder
 
 #############
 #   Tests   #
