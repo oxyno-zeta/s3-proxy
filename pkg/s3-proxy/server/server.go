@@ -173,15 +173,11 @@ func (svr *Server) generateRouter() (http.Handler, error) {
 	// Put tracing middlewares
 	r.Use(httptracer.Tracer(svr.tracingSvc.GetTracer(), httptraCfg))
 	r.Use(middlewares.ImproveTracing())
-
-	// Check if logging isn't disabled
-	if !cfg.Server.DisableAccessLogs {
-		r.Use(log.NewStructuredLogger(
-			svr.logger,
-			tracing.GetTraceIDFromRequest,
-		))
-	}
-
+	r.Use(log.NewStructuredLogger(
+		svr.logger,
+		tracing.GetTraceIDFromRequest,
+		cfg.Server.DisableAccessLogs,
+	))
 	r.Use(log.HTTPAddLoggerToContextMiddleware())
 	r.Use(svr.metricsCl.Instrument("business", cfg.Metrics))
 	// Recover panic
