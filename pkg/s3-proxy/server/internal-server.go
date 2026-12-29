@@ -118,14 +118,11 @@ func (svr *InternalServer) generateInternalRouter() http.Handler {
 
 	r.Use(middleware.ClientIPFromRemoteAddr)
 	r.Use(middleware.ClientIPFromHeader("X-Real-IP"))
-	// Check if logging isn't disabled
-	if !cfg.InternalServer.DisableAccessLogs {
-		r.Use(log.NewStructuredLogger(
-			svr.logger,
-			tracing.GetTraceIDFromRequest,
-		))
-	}
-
+	r.Use(log.NewStructuredLogger(
+		svr.logger,
+		tracing.GetTraceIDFromRequest,
+		cfg.InternalServer.DisableAccessLogs,
+	))
 	r.Use(log.HTTPAddLoggerToContextMiddleware())
 	r.Use(svr.metricsCl.Instrument("internal", cfg.Metrics))
 	r.Use(middleware.Recoverer)
